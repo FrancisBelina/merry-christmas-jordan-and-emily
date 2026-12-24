@@ -7,86 +7,208 @@
 <meta property="og:title" content="Merry Christmas, Jordan &amp; Emily">
 <meta property="og:type" content="website">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#fbf5e6">
+<meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="light">
 <style>
 :root {
   color-scheme: light;
-  --ivory: #fbf5e6;
-  --green: #173d2b;
-  --rule: #c9c8ae;
+  --ink: #1e1b18;
+  --script: "Snell Roundhand", "Apple Chancery", cursive;
 }
 * { box-sizing: border-box; }
 html {
-  background: var(--ivory);
+  background: #ffffff;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   overflow-anchor: none;
 }
 body {
   margin: 0;
-  background: var(--ivory);
-  color: var(--green);
-  font: 1.1875rem/1.6 "Iowan Old Style", Charter, Georgia, serif;
+  background: #ffffff;
+  color: var(--ink);
+  font: 1.25rem/1.6 Baskerville, "Iowan Old Style", Georgia, serif;
 }
-main {
-  max-width: 34rem;
-  margin: 0 auto;
-  padding: clamp(1.75rem, 7vh, 4.5rem) 1.375rem 4rem;
-}
-.scene { display: block; width: min(100%, 13.5rem); height: auto; margin: 0 0 1.75rem; }
-h1 {
-  margin: 0 0 2.25rem;
-  font-size: clamp(1.25rem, 10vw, 3.25rem);
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.015em;
-  text-wrap: balance;
-}
-h1 span { display: inline-block; max-width: 100%; overflow-wrap: break-word; }
-h2 { margin: 0; font: inherit; }
-details + details { margin-top: 0.875rem; }
+main { max-width: 27rem; margin: 0 auto; padding: 0 min(1.25rem, 5vw) 3rem; }
+/* Sideways phones: a smaller letter, so the greeting shows sooner. */
+@media (orientation: landscape) and (max-height: 500px) { main { max-width: 20rem; } }
+.defs { position: absolute; }
 summary {
+  display: block;
   list-style: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  min-height: 4.5rem;
-  margin: 0;
-  padding: 0.75rem min(1.5rem, 7vw);
-  border: 2px solid var(--green);
-  border-radius: 0.875rem;
-  background: var(--green);
-  color: var(--ivory);
-  font: 600 clamp(1.25rem, 8vw, 1.5rem)/1.2 "Iowan Old Style", Charter, Georgia, serif;
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
 summary::-webkit-details-marker { display: none; }
-summary::after {
-  content: "";
-  flex: none;
-  width: 0.7rem;
-  height: 0.7rem;
-  margin: -0.35rem 0 0 0.5rem;
-  border: solid currentColor;
-  border-width: 0 2.5px 2.5px 0;
-  transform: rotate(45deg);
+summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 5px; }
+
+/* One sealed letter in the middle of a white page. */
+.post { padding-top: max(1.5rem, calc(50vh - 11rem)); padding-top: max(1.5rem, calc(50svh - 9.5rem)); }
+.post[open] { padding-top: 0.75rem; transition: padding 0.6s ease-in-out; }
+.envelope {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 345 / 240;
+  border-radius: 3px;
+  background: linear-gradient(#d9d6ce, #e6e4dc);
+  box-shadow: 0 0 0 0.5px rgba(61, 56, 44, 0.3), 0 1px 3px rgba(50, 46, 36, 0.24), 0 1.1rem 2.2rem -0.8rem rgba(50, 46, 36, 0.42);
+  perspective: 70rem;
 }
-details[open] > summary { background: transparent; color: var(--green); }
-details[open] > summary::after { margin-top: 0.4rem; transform: rotate(225deg); }
-summary:active { opacity: 0.8; }
-summary:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
-.note { padding: 1.5rem 0.25rem 1.75rem; }
-.note p { margin: 0 0 1.1em; overflow-wrap: break-word; text-wrap: pretty; }
-.note p:last-child { margin: 1.6em 0 0; font-size: 1.375rem; }
+.envelope svg { display: block; position: absolute; }
+.folded {
+  position: absolute;
+  z-index: 1;
+  inset: 5% 4%;
+  background: linear-gradient(#ffffff, #f5f4ee);
+  box-shadow: 0 0 0.5rem rgba(50, 46, 36, 0.3);
+}
+.pocket { z-index: 2; inset: 0; width: 100%; height: 100%; border-radius: 3px; }
+.address {
+  position: absolute;
+  z-index: 3;
+  inset: auto 0 7%;
+  font: 700 clamp(1.25rem, 8vw, 2.125rem)/1.2 var(--script);
+  text-align: center;
+}
+.flap {
+  position: absolute;
+  z-index: 4;
+  inset: 0 0 auto;
+  height: 60%;
+  transform-origin: top;
+  transition: transform 0.25s ease-in;
+}
+.flap svg { inset: 0; width: 100%; height: 100%; overflow: visible; }
+.flap .lining { opacity: 0; }
+.flap .seal {
+  --d: min(5.25rem, 24vw);
+  inset: auto auto calc(6% - var(--d) / 2) calc(50% - var(--d) / 2);
+  width: var(--d);
+  height: var(--d);
+}
+
+/* Opening: the seal lifts with the flap, the folded sheet rises, then the letter unfolds. */
+.post[open] > summary { padding-top: 41%; transition: padding 0.6s ease-in-out; }
+.post[open] .flap { z-index: 0; transform: rotateX(180deg); transition: transform 0.65s 0.1s ease-in-out, z-index 0s 0.43s; }
+.post[open] .front, .post[open] .flap .seal { opacity: 0; transition: opacity 0s 0.42s; }
+.post[open] .lining { opacity: 1; transition: opacity 0s 0.42s; }
+.envelope { animation: settle 1s ease-out both; }
+.post[open] .folded { opacity: 0; animation: rise 1.05s 0.6s ease-in-out both; }
+.post[open] .letter { animation: unfold 0.9s 1.3s ease-out both; }
+.post[open] h1 span { animation: write 0.9s 1.9s ease-in-out both; }
+.post[open] h1 span + span { animation-delay: 2.6s; }
+/* A keyboard user who reaches a name early sees the whole letter at once. */
+.post[open] .letter:focus-within, .post[open] .letter:focus-within h1 span { animation-duration: 0s; animation-delay: 0s; }
+@keyframes rise {
+  0% { transform: none; opacity: 1; }
+  55%, 75% { transform: translateY(-46%); opacity: 1; }
+  100% { transform: translateY(-30%); opacity: 0; }
+}
+@keyframes settle { from { opacity: 0; transform: translateY(-1rem) rotate(-1.2deg); } }
+@keyframes write {
+  from { clip-path: inset(-0.4em calc(100% + 0.4em) -0.4em -0.4em); }
+  to { clip-path: inset(-0.4em -0.4em -0.4em -0.4em); }
+}
+@keyframes unfold {
+  from { transform: translateY(-3rem); clip-path: inset(0 -2rem 100%); }
+  to { transform: none; clip-path: inset(-1rem -2rem -3rem); }
+}
+
+/* The letter: cream laid paper, a little darker at the edges. */
+.letter {
+  position: relative;
+  z-index: 5;
+  margin: -50% 0.35rem 0;
+  padding: 1.75rem min(1.25rem, 5vw) 2rem;
+  background:
+    radial-gradient(130% 100% at 50% 50%, transparent 62%, rgba(104, 96, 70, 0.07)),
+    repeating-linear-gradient(rgba(80, 75, 58, 0.04) 0 1px, transparent 1px 4px),
+    #fffefc;
+  box-shadow: 0 0 0 0.5px rgba(61, 56, 44, 0.28), 0 -2px 8px rgba(50, 46, 36, 0.14), 0 1.1rem 2.2rem -0.8rem rgba(50, 46, 36, 0.4);
+}
+.scene { display: block; width: min(68%, 10.5rem); height: auto; margin: 0 auto 1rem; }
+h1 {
+  margin: 0 0 1.5rem;
+  font: 700 clamp(1.25rem, 8.6vw, 2.5rem)/1.2 var(--script);
+  text-align: center;
+}
+h1 span { display: inline-block; max-width: 100%; overflow-wrap: break-word; }
+
+.person { border-top: 1px solid rgba(30, 27, 24, 0.26); }
+.person:last-child { border-bottom: 1px solid rgba(30, 27, 24, 0.26); }
+.person summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 4.25rem;
+  padding: 0.5rem 0.25rem;
+}
+h2 { margin: 0; font: 700 clamp(1.25rem, 8vw, 2rem)/1.2 var(--script); }
+.person .seal { flex: none; width: min(3rem, 12vw); height: min(3rem, 12vw); margin-left: min(0.75rem, 2vw); transition: transform 0.35s ease-in, opacity 0.35s ease-in; }
+.person[open] .seal { opacity: 0; transform: rotate(-14deg) scale(1.25); }
+.note { padding: 0.5rem 0.25rem 1.5rem; }
+.person[open] .note { animation: read 0.45s ease-out; }
+@keyframes read { from { opacity: 0; transform: translateY(-0.5rem); } }
+.note p { margin: 0 0 1.05em; overflow-wrap: break-word; text-wrap: pretty; }
+.note p:last-child { margin: 1.2em 0 0; font: 700 2.125rem/1.2 var(--script); }
+@media (prefers-reduced-motion: reduce) {
+  .post, .post * { animation: none !important; transition: none !important; }
+}
 </style>
 </head>
 <body>
+<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="g-side" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffefc"/><stop offset="1" stop-color="#f1efe9"/></linearGradient>
+    <linearGradient id="g-low" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f7f6f1"/></linearGradient>
+    <linearGradient id="g-flap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f3ee"/><stop offset=".18" stop-color="#ffffff"/><stop offset="1" stop-color="#fbfaf7"/></linearGradient>
+    <linearGradient id="g-lining" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dcdad2"/><stop offset=".3" stop-color="#ebe9e3"/><stop offset="1" stop-color="#f5f4ef"/></linearGradient>
+    <pattern id="laid" width="46" height="2.6" patternUnits="userSpaceOnUse"><path fill="none" stroke="#57523f" stroke-opacity=".075" stroke-width=".7" d="M0 1.3H46"/><path fill="none" stroke="#57523f" stroke-opacity=".07" stroke-width=".8" d="M23 0V2.6"/></pattern>
+    <radialGradient id="g-wax" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#c93d34"/><stop offset=".45" stop-color="#a3231d"/><stop offset="1" stop-color="#6e100f"/></radialGradient>
+    <radialGradient id="g-press" cx=".62" cy=".68" r=".75"><stop offset="0" stop-color="#b22b25"/><stop offset="1" stop-color="#861715"/></radialGradient>
+    <radialGradient id="g-shade"><stop offset=".72" stop-color="#3a1208" stop-opacity=".42"/><stop offset="1" stop-color="#3a1208" stop-opacity="0"/></radialGradient>
+  </defs>
+  <symbol id="s-pocket" viewBox="0 0 345 240" preserveAspectRatio="none">
+    <path fill="url(#g-side)" d="M0 2 172.5 142 345 2V240H0Z"/><path fill="url(#laid)" d="M0 2 172.5 142 345 2V240H0Z"/>
+    <path fill="none" stroke="#cbc8be" stroke-width=".8" d="M0 2 172.5 142 345 2"/>
+    <g fill="none" stroke="#3d382c" stroke-opacity=".05"><path stroke-width="10" d="M0 240V233L158 126Q172.5 117 187 126L345 233V240Z"/><path stroke-width="7" d="M0 240V233L158 126Q172.5 117 187 126L345 233V240Z"/><path stroke-width="4" d="M0 240V233L158 126Q172.5 117 187 126L345 233V240Z"/></g>
+    <path fill="url(#g-low)" stroke="#dad7cd" stroke-width=".7" d="M0 240V233L158 126Q172.5 117 187 126L345 233V240Z"/><path fill="url(#laid)" d="M0 240V233L158 126Q172.5 117 187 126L345 233V240Z"/>
+  </symbol>
+  <symbol id="s-flap" viewBox="0 0 345 144" preserveAspectRatio="none">
+    <g fill="none" stroke="#3d382c" stroke-opacity=".055" transform="translate(0 1.8)"><path stroke-width="13" d="M2 0H343Q346 1 343 3L188 132Q172.5 144 157 132L2 3Q-1 1 2 0Z"/><path stroke-width="9" d="M2 0H343Q346 1 343 3L188 132Q172.5 144 157 132L2 3Q-1 1 2 0Z"/><path stroke-width="5" d="M2 0H343Q346 1 343 3L188 132Q172.5 144 157 132L2 3Q-1 1 2 0Z"/></g>
+    <path fill="url(#g-flap)" stroke="#d2cfc5" stroke-width=".7" d="M2 0H343Q346 1 343 3L188 132Q172.5 144 157 132L2 3Q-1 1 2 0Z"/><path fill="url(#laid)" d="M2 0H343Q346 1 343 3L188 132Q172.5 144 157 132L2 3Q-1 1 2 0Z"/>
+  </symbol>
+  <symbol id="s-lining" viewBox="0 0 345 144" preserveAspectRatio="none">
+    <path fill="#fcfbf8" stroke="#d2cfc5" stroke-width=".7" d="M2 0H343Q346 1 343 3L188 132Q172.5 144 157 132L2 3Q-1 1 2 0Z"/>
+    <path fill="url(#g-lining)" stroke="#dedbd2" stroke-width=".6" d="M20 0H325L184 118Q172.5 127 161 118Z"/><path fill="url(#laid)" d="M20 0H325L184 118Q172.5 127 161 118Z"/>
+  </symbol>
+  <symbol id="s-seal" viewBox="0 0 60 60">
+    <circle cx="30.8" cy="32.5" r="29" fill="url(#g-shade)"/>
+    <path fill="url(#g-wax)" d="M56.5 30.0C56.9 32.4 56.2 35.2 55.2 37.4C54.1 39.6 52.0 41.3 50.5 43.2C49.0 45.0 47.8 47.1 46.1 48.6C44.3 50.0 42.2 51.2 40.1 52.1C38.0 52.9 35.7 53.5 33.4 53.9C31.2 54.3 28.8 54.6 26.5 54.3C24.3 54.0 22.2 52.8 19.9 52.1C17.7 51.3 15.0 50.9 13.0 49.7C10.9 48.4 8.6 46.6 7.5 44.4C6.5 42.3 6.7 39.3 6.5 36.9C6.4 34.5 6.3 32.3 6.4 30.0C6.5 27.7 6.8 25.5 7.3 23.3C7.8 21.1 8.5 19.0 9.5 16.8C10.4 14.7 11.3 12.0 13.0 10.4C14.7 8.8 17.4 8.1 19.6 7.2C21.8 6.4 24.1 5.8 26.4 5.3C28.8 4.8 31.4 3.9 33.7 4.3C36.0 4.7 38.3 6.3 40.2 7.6C42.2 8.9 43.9 10.5 45.5 12.1C47.1 13.8 48.5 15.4 49.8 17.2C51.1 19.1 52.1 21.1 53.2 23.2C54.4 25.3 56.2 27.6 56.5 30.0Z"/>
+    <path fill="none" stroke="#f0897c" stroke-opacity=".5" stroke-width="1.1" stroke-linecap="round" d="M10.5 24A20.5 20.5 0 0 1 27 9.2"/>
+    <circle cx="30" cy="30" r="17.6" fill="url(#g-press)"/>
+    <path fill="none" stroke="#5d0c0b" stroke-opacity=".75" stroke-width="1.2" d="M17.6 42.4A17.6 17.6 0 0 1 42.4 17.6"/>
+    <path fill="none" stroke="#ea7a6d" stroke-opacity=".6" d="M42.4 17.6A17.6 17.6 0 0 1 17.6 42.4"/>
+    <path fill="#5d0c0b" fill-opacity=".8" transform="translate(.8 .6)" d="M30 17.5 36 25H33.2L38.5 32H35L41 39.5H31.6V43H28.4V39.5H19L25 32H21.5L26.8 25H24Z"/><path fill="#f29a8d" fill-opacity=".8" transform="translate(-.6 -.9)" d="M30 17.5 36 25H33.2L38.5 32H35L41 39.5H31.6V43H28.4V39.5H19L25 32H21.5L26.8 25H24Z"/><path fill="#b8302a" transform="translate(0 -.3)" d="M30 17.5 36 25H33.2L38.5 32H35L41 39.5H31.6V43H28.4V39.5H19L25 32H21.5L26.8 25H24Z"/>
+  </symbol>
+</svg>
 <main>
-  <svg class="scene" viewBox="0 0 220 142" aria-hidden="true" focusable="false">
+  <details class="post">
+  <summary id="letter">
+    <span class="envelope">
+      <span class="folded"></span>
+      <svg class="pocket" aria-hidden="true" focusable="false"><use href="#s-pocket"/></svg>
+      <span class="flap" aria-hidden="true">
+        <svg class="front" focusable="false"><use href="#s-flap"/></svg>
+        <svg class="lining" focusable="false"><use href="#s-lining"/></svg>
+        <svg class="seal" viewBox="0 0 60 60" focusable="false"><use href="#s-seal"/></svg>
+      </span>
+      <span class="address">Jordan &amp; Emily</span>
+    </span>
+  </summary>
+  <div class="letter">
+  <svg class="scene" viewBox="0 0 220 142" role="img" aria-label="Christmas tree and reindeer">
     <g fill="#173d2b">
       <path d="M56 22 77 56H35ZM56 42 86 86H26ZM56 68 95 120H17Z"/>
       <path d="M53 119h6v21h-6z"/>
@@ -102,11 +224,11 @@ summary:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
     <path fill="#b98a2e" d="m56 4 2.9 6.6 7.1.7-5.4 4.7 1.6 7L56 19.3l-6.2 3.7 1.6-7-5.4-4.7 7.1-.7z"/>
     <circle cx="140" cy="75" r="3.6" fill="#b3372c"/>
   </svg>
-  <h1><span>Merry Christmas,</span> <span>Jordan &amp; Emily</span></h1>
+    <h1><span>Merry Christmas,</span> <span>Jordan &amp; Emily</span></h1>
 
-  <details name="card">
-  <summary id="jordan"><h2>Jordan</h2></summary>
-  <div class="note" id="jordan-note">
+    <details class="person" name="note">
+      <summary id="jordan"><h2>Jordan</h2><svg class="seal" viewBox="0 0 60 60" aria-hidden="true" focusable="false"><use href="#s-seal"/></svg></summary>
+      <div class="note" id="jordan-note">
     <p>Merry Christmas, mate.</p>
     <p>I picked this out because I always notice you writing notes during our appointments. I thought you deserved a good pen. It’s a rollerball, so you’ll feel a little bit of German engineering every time you write something.</p>
     <p>You’re the most financially responsible and self-confident close friend I have. You don’t need material things to prove your self-esteem, and I need to learn to be more like you.</p>
@@ -115,42 +237,44 @@ summary:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
     <p>The help you’ve given Pre and me with our health has been gold. Thanks, mate.</p>
     <p>Francis</p>
   </div>
-  </details>
+    </details>
 
-  <details name="card">
-  <summary id="emily"><h2>Emily</h2></summary>
-  <div class="note" id="emily-note">
+    <details class="person" name="note">
+      <summary id="emily"><h2>Emily</h2><svg class="seal" viewBox="0 0 60 60" aria-hidden="true" focusable="false"><use href="#s-seal"/></svg></summary>
+      <div class="note" id="emily-note">
     <p>Merry Christmas!</p>
     <p>You’re the one who brings the spice to our friend group. Everything’s a bit more fun when you’re around, and Pre and I love that about you.</p>
     <p>I got Jordan a pen because he’s always writing, and I picked out these brushes because I love the artwork you make. I liked the idea of getting you both a tool you’ll actually use for something you do well.</p>
     <p>I see a lot of myself in the way you get excited about an idea and go all in. It’s one of my favourite things about my own ADHD, and I love seeing it in you too. Keep following whatever lights you up and keep killing it with your art. I’m keen to see what you paint next.</p>
     <p>Francis</p>
   </div>
+    </details>
+  </div>
   </details>
 </main>
 <script>
-// The notes open and close without this script. It only keeps the scroll position tidy
+// The letter and notes open without this script. It only keeps the scroll position tidy
 // and closes the other note on older iPhones that ignore the details "name" attribute.
 (function () {
-  var cards = Array.prototype.slice.call(document.querySelectorAll("details"));
+  var people = Array.prototype.slice.call(document.querySelectorAll(".person"));
   var calm = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-  cards.forEach(function (card) {
-    var button = card.querySelector("summary");
-    button.addEventListener("click", function (event) {
+  people.forEach(function (person) {
+    var name = person.querySelector("summary");
+    name.addEventListener("click", function (event) {
       event.preventDefault();
-      var opening = !card.open;
-      var before = button.getBoundingClientRect().top;
+      var opening = !person.open;
+      var before = name.getBoundingClientRect().top;
 
-      cards.forEach(function (other) { other.open = opening && other === card; });
+      people.forEach(function (other) { other.open = opening && other === person; });
 
-      // Closing the note above moves the page; keep the tapped button under the finger.
-      window.scrollBy(0, button.getBoundingClientRect().top - before);
+      // Closing the note above moves the page; keep the tapped name under the finger.
+      window.scrollBy(0, name.getBoundingClientRect().top - before);
 
       // If the note runs past the bottom of the screen, bring its start up to read.
-      if (opening && card.getBoundingClientRect().bottom > window.innerHeight) {
+      if (opening && person.getBoundingClientRect().bottom > window.innerHeight) {
         window.scrollBy({
-          top: button.getBoundingClientRect().top - 16,
+          top: name.getBoundingClientRect().top - 16,
           behavior: calm.matches ? "auto" : "smooth"
         });
       }
